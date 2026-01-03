@@ -8,23 +8,31 @@
 struct TypeOne {};
 struct TypeTwo {};
 
+template<typename... Ts>
+struct overloaded : Ts... {
+    using Ts::operator()...;
+};
+
+template<typename... Ts>
+overloaded(Ts...) -> overloaded<Ts...>;
+
 int main() {
     std::cout << "Hello from TypeEnum demo!" << std::endl;
     std::cout << "This is a basic C++ starter program." << std::endl;
     std::cout << std::endl;
 
     // Create a TypeEnum with TypeOne and TypeTwo
-    using MyEnum = TypeEnum<TypeOne, TypeTwo>;
+    using MyEnum = StrongEnum::TypeEnum<TypeOne, TypeTwo>;
     MyEnum myEnum;
     myEnum = TypeTwo{};
 
     // Use switch statement to determine which type is active
     std::cout << "Using switch statement:" << std::endl;
     switch (myEnum) {
-    case MyEnum::Index<TypeOne>():
+    case MyEnum::IndexOf<TypeOne>():
         std::cout << "  TypeOne selected" << std::endl;
         break;
-    case MyEnum::Index<TypeTwo>():
+    case MyEnum::IndexOf<TypeTwo>():
         std::cout << "  TypeTwo selected" << std::endl;
         break;
     default:
@@ -48,25 +56,25 @@ int main() {
     myEnum = TypeOne{};
     std::cout << "  Is TypeOne? " << (myEnum.is<TypeOne>() ? "yes" : "no") << std::endl;
     std::cout << "  Current index: " << myEnum.index() << std::endl;
-    std::cout << "  TypeOne index: " << MyEnum::Index<TypeOne>() << std::endl;
-    std::cout << "  TypeTwo index: " << MyEnum::Index<TypeTwo>() << std::endl;
+    std::cout << "  TypeOne index: " << MyEnum::IndexOf<TypeOne>() << std::endl;
+    std::cout << "  TypeTwo index: " << MyEnum::IndexOf<TypeTwo>() << std::endl;
 
 
 
     // ===== StringEnum Demo =====
     std::cout << "\n===== StringEnum Demo =====" << std::endl;
 
-    using MyStringEnum = StringEnum<"S1", "S2">;
+    using MyStringEnum = StrongEnum::StringEnum<"S1", "S2">;
     MyStringEnum myStringEnum;
     myStringEnum = "S1";
 
     // Use switch statement to determine which string is active
     std::cout << "\nUsing switch statement:" << std::endl;
     switch (myStringEnum) {
-    case MyStringEnum::Index<"S1">():
+    case MyStringEnum::IndexOf<"S1">():
         std::cout << "  S1 selected" << std::endl;
         break;
-    case MyStringEnum::Index<"S2">():
+    case MyStringEnum::IndexOf<"S2">():
         std::cout << "  S2 selected" << std::endl;
         break;
     default:
@@ -97,10 +105,10 @@ int main() {
     // Switch with invalid state
     std::cout << "\nSwitch with invalid state:" << std::endl;
     switch (myStringEnum) {
-    case MyStringEnum::Index<"S1">():
+    case MyStringEnum::IndexOf<"S1">():
         std::cout << "  S1 selected" << std::endl;
         break;
-    case MyStringEnum::Index<"S2">():
+    case MyStringEnum::IndexOf<"S2">():
         std::cout << "  S2 selected" << std::endl;
         break;
     default:
